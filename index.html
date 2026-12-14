@@ -235,13 +235,13 @@ footer .two{gap:30px}
 </div>
 <div>
 <h3>Mentions légales et données personnelles</h3>
-<p>Page éditée par VEX Consult (SASU, SIREN 989 368 345), agent commercial des Quatre Saisons de Lozère. Hébergement : GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Les informations du formulaire sont transmises par FormSubmit et servent uniquement à répondre à votre demande. Elles sont conservées 3 ans au plus. Vous pouvez y accéder, les rectifier ou les faire supprimer en écrivant à v.bonnel@lesquatresaisonsdelozere.fr.</p>
+<p>Page éditée par VEX Consult (SASU, SIREN 989 368 345), agent commercial des Quatre Saisons de Lozère. Hébergement : GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Les informations du formulaire sont enregistrées dans un fichier Google (Google Ireland Ltd) géré par VEX Consult et servent uniquement à répondre à votre demande. Elles sont conservées 3 ans au plus. Vous pouvez y accéder, les rectifier ou les faire supprimer en écrivant à v.bonnel@lesquatresaisonsdelozere.fr.</p>
 </div>
 </div></footer>
 
 <script>
 {
-const SMIC=12.51, PACK=750*SMIC, MO=PACK*0.8, ENDPOINT="https://formsubmit.co/ajax/v.bonnel4sl@gmail.com";
+const SMIC=12.51, PACK=750*SMIC, MO=PACK*0.8, ENDPOINT="https://script.google.com/macros/s/AKfycbwxGNTliAxo0ZMX_brre2ZIxCj-NWxzmzZVZYL4qCMKK0ISR_D1xBSf8Ht63UHp5XjNGA/exec?src=site";
 const $=id=>document.getElementById(id);
 const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
 let pub=false, last={};
@@ -289,16 +289,10 @@ $('f').addEventListener('submit',async e=>{
   const data=Object.fromEntries(new FormData(f));
   delete data._honey;
   Object.assign(data,last,{
-    _subject:'Nouvelle demande de rappel : '+data.Structure,
-    _template:'table',_captcha:'false',_replyto:data.email,
-    _cc:'v.bonnel@lesquatresaisonsdelozere.fr',
-    _autoresponse:"Bonjour,\n\nNous avons bien reçu votre demande et vous en remercions. Valentin Bonnel vous rappelle sous 24 heures ouvrées avec votre calcul détaillé.\n\nPour rappel, notre bon d'enregistrement de "+PACK.toLocaleString('fr-FR',{minimumFractionDigits:2})+" € HT retient 80 % de main-d'œuvre, soit 7 506 €, le seuil de 600 fois le Smic horaire. Pour les employeurs concernés, l'attestation de valorisation délivrée par notre établissement vous exonère de la surcontribution pendant 3 ans si le montant HT engagé atteint l'objectif en vigueur.\n\nNos catalogues : https://lesquatresaisonsdelozere.fr/Catalogues/Catalogue%20General%202026.pdf\n\nBien cordialement,\n\nValentin Bonnel\nDirecteur des programmations\nLes Quatre Saisons de Lozère - Entreprise Adaptée\n04 81 09 50 06\nv.bonnel@lesquatresaisonsdelozere.fr",
     Source:'Page achats inclusifs '+location.pathname});
   const sb=$('sb'); sb.disabled=true; sb.textContent='Envoi…';
   try{
-    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||j.success==='false'||j.success===false)throw new Error(j.message||'');
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
     f.style.display='none'; $('ok').style.display='block';
   }catch(x){
     er.textContent="L'envoi n'a pas abouti. Appelez-nous au 04 81 09 50 06 ou écrivez à v.bonnel@lesquatresaisonsdelozere.fr.";

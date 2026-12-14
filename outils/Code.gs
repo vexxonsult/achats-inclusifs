@@ -284,13 +284,23 @@ function findRow_(s, siren) { return indexBySiren_(s)[siren] || 0; }
 /* ---------- Webhooks : Allo et formulaire du site ---------- */
 
 function doPost(e) {
-  const key = PropertiesService.getScriptProperties().getProperty('KEY');
-  if (!e || !e.parameter || e.parameter.key !== key) return out_({ ok: false });
+  if (!e || !e.parameter) return out_({ ok: false });
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (x) { body = e.parameter; }
-  if (e.parameter.src === 'site') return out_(lead_(body));
+  // Formulaire du site : public, sans clé (la clé n'apparaît jamais dans la page), avec garde-fous anti-abus.
+  if (e.parameter.src === 'site') {
+    if (body._honey || !String(body['Téléphone'] || '').trim() || !String(body.Structure || '').trim()) return out_({ ok: false });
+    const cache = CacheService.getScriptCache(), n = Number(cache.get('LEADS_H') || 0);
+    if (n >= 30) return out_({ ok: false });
+    cache.put('LEADS_H', String(n + 1), 3600);
+    return out_(lead_(body));
+  }
+  // Webhook Allo : clé secrète obligatoire.
+  const key = PropertiesService.getScriptProperties().getProperty('KEY');
+  if (e.parameter.key !== key) return out_({ ok: false });
   return out_(allo_(body));
 }
+
 function doGet() { return out_({ ok: true, service: 'Prospects 4S' }); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
@@ -382,6 +392,6 @@ function adresseWebhook() {
   const key = PropertiesService.getScriptProperties().getProperty('KEY');
   const url = ScriptApp.getService().getUrl();
   Logger.log('Allo : ' + url + '?key=' + key);
-  Logger.log('Site : ' + url + '?key=' + key + '&src=site');
+  Logger.log('Site : ' + url + '?src=site');
   return url;
 }
