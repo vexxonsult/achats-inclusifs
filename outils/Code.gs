@@ -397,9 +397,9 @@ function adresseWebhook() {
 }
 
 function diagnostic() {
-  const u = CFG.RE + '?departement=01&nature_juridique=7210&per_page=2&page=1';
-  const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, headers: { 'User-Agent': 'prospects-4s/1.0' } });
-  Logger.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
-  const a = UrlFetchApp.fetch(CFG.ANN + '?limit=1', { muteHttpExceptions: true });
-  Logger.log(a.getResponseCode() + ' ' + a.getContentText().slice(0, 200));
+  const urls = [CFG.RE + '?q=oyonnax&per_page=1', CFG.RE + '?departement=01&nature_juridique=7210&per_page=2&page=1'];
+  urls.forEach(u => [{}, { headers: { 'User-Agent': 'Mozilla/5.0' } }, { headers: { Accept: 'application/json' } }].forEach(o => {
+    try { const r = UrlFetchApp.fetch(u, Object.assign({ muteHttpExceptions: true }, o)); Logger.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 80)); }
+    catch (e) { Logger.log('ERR ' + e); }
+  }));
 }
