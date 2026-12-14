@@ -395,3 +395,11 @@ function adresseWebhook() {
   Logger.log('Site : ' + url + '?src=site');
   return url;
 }
+
+function diagnostic() {
+  const u = CFG.RE + '?departement=01&nature_juridique=7210&per_page=2&page=1';
+  const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, headers: { 'User-Agent': 'prospects-4s/1.0' } });
+  Logger.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+  const a = UrlFetchApp.fetch(CFG.ANN + '?limit=1', { muteHttpExceptions: true });
+  Logger.log(a.getResponseCode() + ' ' + a.getContentText().slice(0, 200));
+}
