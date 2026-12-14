@@ -19,16 +19,14 @@ const CFG = {
   WEEKLY_PRIVATE: 150,
   STATUTS: ['À appeler', 'Appelé', 'À rappeler', 'Pas intéressé', 'Bon envoyé', 'Client', 'Ne plus appeler'],
   RE: 'https://recherche-entreprises.api.gouv.fr/search',
+  RECOLTE: 'https://raw.githubusercontent.com/vexxonsult/achats-inclusifs/main/data/recolte.json',
   ANN: 'https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records',
 };
 
-const DEPTS = (() => { const d = []; for (let i = 1; i <= 95; i++) if (i !== 20) d.push(String(i).padStart(2, '0')); return d.concat(['2A', '2B', '971', '972', '973', '974', '976']); })();
-const TRANCHE = { '12': '20-49', '21': '50-99', '22': '100-199', '31': '200-249', '32': '250-499', '41': '500-999' };
-const PUBLIC_NJ = { '7210': 'Commune', '7346': 'Communauté de communes', '7348': "Communauté d'agglomération", '7343': 'Communauté urbaine', '7344': 'Métropole', '7361': 'CCAS' };
-const SECTIONS = { J: ['Information et communication', 30], K: ['Finance et assurance', 30], M: ['Conseil, ingénierie, activités techniques', 25] };
 
 const COLS = ['Statut', 'Priorité', 'Cible', 'Structure', 'Type ou secteur', 'Effectif', 'Dép.', 'Commune', 'Standard',
   'E-mail de service', 'Maire ou président', 'Lien', 'SIREN', 'Ajouté le', 'Dernier appel', 'Résumé Allo', 'Rappeler le', 'Notes'];
+const CALL_COLS = ['Date', 'Numéro', 'Sens', 'Durée (s)', 'Résumé Allo', 'Source'];
 const C = Object.fromEntries(COLS.map((c, i) => [c, i]));
 const LEAD_COLS = ['Reçue le', 'Statut', 'Nom', 'Fonction', 'Structure', 'Code postal', 'Téléphone', 'E-mail', 'Créneau', 'Besoin', 'Message',
   'Type', 'Effectif', 'Travailleurs handicapés', 'Surcontribution', 'Contribution estimée', 'Avec le bon', 'Économie année 1', 'Économie 3 ans', 'Source'];
@@ -48,6 +46,8 @@ function installer() {
   const p = sheet_('Prospects', COLS);
   sheet_('À appeler', COLS);
   sheet_('Demandes entrantes', LEAD_COLS);
+  sheet_('Appels Allo', CALL_COLS);
+  ss.setSpreadsheetTimeZone('Europe/Paris');
   const ex = sheet_('Exclus', ['SIREN', 'Structure', 'Raison']);
   if (ex.getLastRow() < 2) {
     ex.getRange(2, 1, 2, 3).setValues([
@@ -83,38 +83,33 @@ function validation_(s) {
   s.getRange(2, 1, Math.max(s.getMaxRows() - 1, 1), 1).setDataValidation(rule);
 }
 
-/* ---------- Récolte (s'exécute par tranches de 5 minutes, chaque heure) ---------- */
-
-function jobs_() {
-  const j = [];
-  DEPTS.forEach(d => j.push({ k: 'pub', d }));
-  DEPTS.forEach(d => Object.keys(SECTIONS).forEach(s => j.push({ k: 'pri', d, s })));
-  return j;
-}
+/* ---------- Récolte ----------
+ * L'API Recherche d'entreprises refuse les serveurs Google (502). La récolte tourne donc chaque lundi
+ * sur GitHub Actions (recolte/recolte.py) et publie data/recolte.json ; ce script l'importe chaque heure.
+ * Seules les structures jamais vues sont ajoutées : statuts, notes et appels ne sont jamais écrasés.
+ */
 
 function recolter() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
     const props = PropertiesService.getScriptProperties();
-    const next = Number(props.getProperty('NEXT_CYCLE') || 0);
-    if (Date.now() < next) return;                         // cycle complet terminé : on attend lundi prochain
-    let i = Number(props.getProperty('CURSOR') || 0);
-    const jobs = jobs_(), t0 = Date.now();
-    const known = knownSirens_();
+    const r = UrlFetchApp.fetch(CFG.RECOLTE + '?t=' + Date.now(), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return;
+    const d = JSON.parse(r.getContentText());
+    if (props.getProperty('LAST_IMPORT') === d.date) return;
+    const known = knownSirens_(), called = calledSet_(), today = new Date(), t0 = Date.now();
+    const todo = d.rows.filter(x => x.siren && !known.has(String(x.siren)));
     let added = 0;
-    while (i < jobs.length && Date.now() - t0 < 4.5 * 60 * 1000) {
-      const rows = jobs[i].k === 'pub' ? public_(jobs[i].d, known) : prive_(jobs[i].d, jobs[i].s, known);
-      if (rows.length) { append_(rows); added += rows.length; }
-      i++;
-      props.setProperty('CURSOR', String(i));
+    for (let i = 0; i < todo.length && Date.now() - t0 < 4 * 60 * 1000; i += 1000) {
+      const rows = todo.slice(i, i + 1000).map(x => {
+        const row = row_(Object.assign({}, x, { elu: '', today }));
+        if (x.tel && called.has(last9_(x.tel))) row[C['Statut']] = 'Appelé';
+        return row;
+      });
+      append_(rows); added += rows.length;
     }
-    if (i >= jobs.length) {
-      props.setProperty('CURSOR', '0');
-      const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setHours(3, 0, 0, 0);
-      props.setProperty('NEXT_CYCLE', String(d.getTime()));
-      props.setProperty('LAST_FULL', new Date().toISOString());
-    }
+    if (added === todo.length) props.setProperty('LAST_IMPORT', d.date);
     if (added) SpreadsheetApp.getActive().toast(added + ' nouveaux prospects ajoutés', 'Prospects 4S', 5);
   } finally { lock.releaseLock(); }
 }
@@ -128,88 +123,11 @@ function knownSirens_() {
   return set;
 }
 
-function fetchJson_(url, tries) {
-  for (let k = 0; k < (tries || 4); k++) {
-    try {
-      const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'prospects-4s/1.0' } });
-      const c = r.getResponseCode();
-      if (c === 200) return JSON.parse(r.getContentText());
-      if (c === 400 || c === 404) return null;
-    } catch (e) { /* réseau : on réessaie */ }
-    Utilities.sleep(1500 * (k + 1));
-  }
-  return null;
-}
-
-function search_(params, maxPages) {
-  const out = [];
-  for (let p = 1; p <= (maxPages || 40); p++) {
-    const q = Object.assign({}, params, { per_page: 25, page: p, etat_administratif: 'A' });
-    const d = fetchJson_(CFG.RE + '?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&'));
-    Utilities.sleep(170);
-    if (!d || !d.results || !d.results.length) break;
-    out.push.apply(out, d.results);
-    if (p >= (d.total_pages || 1)) break;
-  }
-  return out;
-}
-
-function elu_(r) {
-  const ct = ((r.complements || {}).collectivite_territoriale) || {};
-  const e = (ct.elus || []).find(x => x.fonction === 'Maire') || (ct.elus || []).find(x => /Président/.test(x.fonction || ''));
-  return e ? ((e.prenoms || '') + ' ' + (e.nom || '')).trim() : '';
-}
-
-function annuaire_(sirens) {
-  const out = {};
-  for (let i = 0; i < sirens.length; i += 50) {
-    const where = 'siren in (' + sirens.slice(i, i + 50).map(s => '"' + s + '"').join(',') + ')';
-    const d = fetchJson_(CFG.ANN + '?limit=100&select=siren,telephone,adresse_courriel,url_service_public,pivot&where=' + encodeURIComponent(where));
-    ((d && d.results) || []).forEach(r => {
-      let tel = '';
-      try { tel = (JSON.parse(r.telephone || '[]')[0] || {}).valeur || ''; } catch (e) { }
-      const piv = r.pivot || '';
-      const prev = out[r.siren];
-      if (!prev || (/mairie/.test(piv) && !/annexe/.test(piv)) || (tel && !prev.tel)) {
-        out[r.siren] = { tel, mail: r.adresse_courriel || '', url: r.url_service_public || '' };
-      }
-    });
-  }
-  return out;
-}
-
-function public_(dep, known) {
-  const res = search_({ departement: dep, nature_juridique: Object.keys(PUBLIC_NJ).join(','), tranche_effectif_salarie: '12,21,22,31,32,41' });
-  const fresh = res.filter(r => !known.has(r.siren) && (!(r.siege || {}).departement || r.siege.departement === dep));
-  const ann = annuaire_(fresh.map(r => r.siren));
-  const today = new Date();
-  return fresh.map(r => {
-    known.add(r.siren);
-    const tr = r.tranche_effectif_salarie || '', nj = r.nature_juridique || '', s = r.siege || {}, a = ann[r.siren] || {};
-    const prio = ({ '12': 40, '21': 30, '22': 20, '31': 15 }[tr] || 10) + ({ '7210': 20, '7346': 15, '7361': 10 }[nj] || 5) + (a.tel ? 5 : -20);
-    return row_({ prio, cible: 'Public', nom: r.nom_complet, type: PUBLIC_NJ[nj] || nj, eff: TRANCHE[tr] || tr, dep, commune: s.libelle_commune || '',
-      tel: a.tel || '', mail: a.mail || '', elu: elu_(r), lien: a.url || ('https://annuaire-entreprises.data.gouv.fr/entreprise/' + r.siren), siren: r.siren, today });
-  });
-}
-
-function prive_(dep, sec, known) {
-  const res = search_({ departement: dep, section_activite_principale: sec, tranche_effectif_salarie: '12,21,22,31' });
-  const year = new Date().getFullYear(), today = new Date();
-  return res.filter(r => {
-    const nj = r.nature_juridique || '';
-    return !known.has(r.siren) && !/^[7-9]/.test(nj) && (!(r.siege || {}).departement || r.siege.departement === dep);
-  }).map(r => {
-    known.add(r.siren);
-    const tr = r.tranche_effectif_salarie || '', c = r.complements || {}, s = r.siege || {};
-    let prio = SECTIONS[sec][1] + ({ '12': 25, '21': 20, '22': 15, '31': 10 }[tr] || 0);
-    if (tr !== '12' && !c.egapro_renseignee) prio += 10;
-    if (c.est_achats_responsables) prio += 5;
-    if (c.est_ess || c.est_siae) prio -= 30;
-    if (Number((r.date_creation || '1900').slice(0, 4)) > year - 5) prio -= 15;
-    const q = encodeURIComponent((r.nom_complet || '') + ' ' + (s.libelle_commune || '') + ' téléphone standard');
-    return row_({ prio, cible: 'Privé', nom: r.nom_complet, type: SECTIONS[sec][0], eff: TRANCHE[tr] || tr, dep, commune: s.libelle_commune || '',
-      tel: '', mail: '', elu: '', lien: 'https://www.google.com/search?q=' + q, siren: r.siren, today });
-  });
+/* Tous les numéros déjà appelés (onglet « Appels Allo », alimenté par le webhook et l'historique). */
+function calledSet_() {
+  const s = sheet_('Appels Allo', CALL_COLS), set = new Set();
+  if (s.getLastRow() > 1) s.getRange(2, 2, s.getLastRow() - 1, 1).getDisplayValues().forEach(r => { const n = last9_(r[0]); if (n.length === 9) set.add(n); });
+  return set;
 }
 
 function row_(o) {
@@ -238,7 +156,8 @@ function listeSemaine() {
   data.forEach((r, i) => { if (forms[i][0]) r[C['Standard']] = forms[i][0]; });
   const now = new Date();
   const rappels = data.filter(r => r[C['Statut']] === 'À rappeler' && (!r[C['Rappeler le']] || new Date(r[C['Rappeler le']]) <= now));
-  const fresh = data.filter(r => r[C['Statut']] === 'À appeler' || r[C['Statut']] === '')
+  const called = calledSet_();
+  const fresh = data.filter(r => (r[C['Statut']] === 'À appeler' || r[C['Statut']] === '') && !called.has(last9_(r[C['Standard']]) || '-'))
     .sort((a, b) => b[C['Priorité']] - a[C['Priorité']]);
   const pub = fresh.filter(r => r[C['Cible']] === 'Public' && r[C['Standard']]).slice(0, CFG.WEEKLY_PUBLIC);
   const pri = fresh.filter(r => r[C['Cible']] === 'Privé').slice(0, CFG.WEEKLY_PRIVATE);
@@ -318,6 +237,7 @@ function allo_(body) {
   const num = last9_(dir === 'INBOUND' ? (f.from_number || f.from) : (f.to_number || f.to || f.number || f.phone_number));
   if (!num) return { ok: false, reason: 'numéro absent' };
   const ss = SpreadsheetApp.getActive(), when = new Date(), summary = String(f.summary || f.ai_summary || f.result || '').slice(0, 1000);
+  sheet_('Appels Allo', CALL_COLS).appendRow([when, "'0" + num, dir, Number(f.duration || f.length_in_minutes || 0) || '', summary, 'Webhook']);
   let hits = 0;
   ['Prospects', 'À appeler'].forEach(n => {
     const s = ss.getSheetByName(n);
@@ -338,7 +258,7 @@ function allo_(body) {
 function lead_(d) {
   const s = sheet_('Demandes entrantes', LEAD_COLS);
   const v = k => String(d[k] == null ? '' : d[k]).slice(0, 2000);
-  s.appendRow([new Date(), 'Nouvelle', v('Nom'), v('Fonction'), v('Structure'), v('Code postal'), v('Téléphone'), v('email'), v('Créneau'),
+  s.appendRow([new Date(), 'Nouvelle', v('Nom'), v('Fonction'), v('Structure'), "'" + v('Code postal'), "'" + v('Téléphone'), v('email'), v('Créneau'),
     v('Besoin'), v('Message'), v('Type'), v('Effectif'), v('Travailleurs handicapés'), v('Surcontribution'), v("Contribution estimée aujourd'hui"),
     v('Contribution avec le bon'), v('Économie année 1'), v('Économie 3 ans'), v('Source')]);
   const html = '<p><b>Nouvelle demande de rappel</b></p><table cellpadding="4" style="border-collapse:collapse">' +
@@ -396,10 +316,3 @@ function adresseWebhook() {
   return url;
 }
 
-function diagnostic() {
-  const urls = [CFG.RE + '?q=oyonnax&per_page=1', CFG.RE + '?departement=01&nature_juridique=7210&per_page=2&page=1'];
-  urls.forEach(u => [{}, { headers: { 'User-Agent': 'Mozilla/5.0' } }, { headers: { Accept: 'application/json' } }].forEach(o => {
-    try { const r = UrlFetchApp.fetch(u, Object.assign({ muteHttpExceptions: true }, o)); Logger.log(r.getResponseCode() + ' ' + r.getContentText().slice(0, 80)); }
-    catch (e) { Logger.log('ERR ' + e); }
-  }));
-}

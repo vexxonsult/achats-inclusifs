@@ -1,0 +1,30 @@
+name: Récolte des prospects
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # chaque lundi vers 4 h, heure de Paris
+  workflow_dispatch:
+    inputs:
+      depts:
+        description: "Départements (vide = toute la France), ex. 05,48"
+        required: false
+permissions:
+  contents: write
+concurrency: recolte
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python recolte/recolte.py
+        env:
+          DEPTS: ${{ github.event.inputs.depts }}
+      - name: Enregistrer
+        run: |
+          git config user.name "prospects-bot"
+          git config user.email "prospects-bot@users.noreply.github.com"
+          git add data/recolte.json
+          git commit -m "Récolte du $(date +%d/%m/%Y)" || echo "rien de neuf"
+          git pull --rebase && git push
