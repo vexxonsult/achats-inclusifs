@@ -7,7 +7,7 @@
  * - N'ajoute jamais une structure déjà présente : les statuts saisis ne sont jamais écrasés.
  * - Onglet « À appeler » : la liste de la semaine (rappels dus + meilleurs prospects jamais appelés).
  * - Reçoit les appels terminés d'Allo (webhook) : la ligne passe en « Appelé » avec la date et le résumé.
- * - Reçoit les demandes du site : onglet « Demandes entrantes » (l'alerte et l'accusé de réception partent par FormSubmit).
+ * - Reçoit les demandes du site : onglet « Demandes entrantes », alerte mail, accusé de réception depuis v.bonnel@ si l'alias existe.
  *
  * Installation : menu « Prospects 4S » > « Installer » (une seule fois).
  */
@@ -331,11 +331,39 @@ function lead_(d) {
   s.appendRow([new Date(), 'Nouvelle', v('Nom'), v('Fonction'), v('Structure'), v('Code postal'), v('Téléphone'), v('email'), v('Créneau'),
     v('Besoin'), v('Message'), v('Type'), v('Effectif'), v('Travailleurs handicapés'), v('Surcontribution'), v("Contribution estimée aujourd'hui"),
     v('Contribution avec le bon'), v('Économie année 1'), v('Économie 3 ans'), v('Source')]);
-  // L'alerte mail et l'accusé de réception partent par FormSubmit (adresse v.bonnel@) : ici on journalise seulement.
+  const html = '<p><b>Nouvelle demande de rappel</b></p><table cellpadding="4" style="border-collapse:collapse">' +
+    Object.keys(d).filter(k => k[0] !== '_').map(k => '<tr><td style="color:#5C6660">' + esc_(k) + '</td><td><b>' + esc_(d[k]) + '</b></td></tr>').join('') +
+    '</table><p><a href="' + SpreadsheetApp.getActive().getUrl() + '">Ouvrir le suivi</a></p>';
+  MailApp.sendEmail({ to: CFG.ALERT_TO, cc: CFG.ALIAS, subject: 'Demande de rappel : ' + v('Structure') + ' (' + v('Téléphone') + ')', htmlBody: html, replyTo: v('email') || CFG.ALIAS });
+  // Accusé de réception au prospect, seulement s'il peut partir de l'adresse v.bonnel@ (alias « envoyer en tant que » de ce compte Gmail).
+  if (/^\S+@\S+\.\S+$/.test(v('email')) && GmailApp.getAliases().indexOf(CFG.ALIAS) >= 0) {
+    GmailApp.sendEmail(v('email'), 'Votre demande a bien été reçue - Les Quatre Saisons de Lozère', texte_(),
+      { from: CFG.ALIAS, name: 'Valentin Bonnel - Les Quatre Saisons de Lozère', htmlBody: accuse_(d) });
+  }
   return { ok: true };
 }
 
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function texte_() {
+  return 'Madame, Monsieur,\n\nNous avons bien reçu votre demande et vous en remercions. Je vous rappelle sous 24 heures ouvrées avec votre calcul détaillé.\n\n' +
+    "Pour les employeurs concernés, l'attestation de valorisation délivrée par notre établissement vous exonère de la surcontribution pendant 3 ans si le montant HT engagé atteint l'objectif en vigueur.\n\n" +
+    'Bien cordialement,\n\nValentin Bonnel\nDirecteur des programmations\nLes Quatre Saisons de Lozère - Entreprise Adaptée\n04 81 09 50 06\nv.bonnel@lesquatresaisonsdelozere.fr';
+}
+
+function accuse_(d) {
+  const eco = d['Économie année 1'] && d['Économie année 1'] !== '0 €' ? '<p style="text-align:justify">Selon votre simulation, votre économie estimée la première année est de <b>' + esc_(d['Économie année 1']) + '</b>.</p>' : '';
+  return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2620;max-width:600px">' +
+    '<p>Madame, Monsieur,</p><p style="text-align:justify">Nous avons bien reçu votre demande et vous en remercions. Je vous rappelle sous 24 heures ouvrées avec votre calcul détaillé.</p>' + eco +
+    '<div style="background:#e7f6ed;border-left:4px solid #009C40;padding:10px 14px;margin:14px 0;text-align:justify">Pour les employeurs concernés, l\'attestation de valorisation délivrée par notre établissement vous exonère de la surcontribution pendant 3 ans si le montant HT engagé atteint l\'objectif en vigueur.</div>' +
+    '<p>Nos catalogues : <a href="https://lesquatresaisonsdelozere.fr/Catalogues/Catalogue%20General%202026.pdf" style="color:#009C40">Catalogue général 2026</a> - <a href="https://lesquatresaisonsdelozere.fr/Catalogues/Panier%20garnis%202026-2027.pdf" style="color:#009C40">Paniers garnis 2026-2027</a></p>' +
+    '<p>Bien cordialement,</p>' +
+    '<table cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif"><tr><td style="border-left:3px solid #009C40;padding-left:14px">' +
+    '<div style="font-size:17px;font-weight:bold">Valentin Bonnel</div><div style="font-size:13px;font-weight:bold;color:#009C40">Directeur des programmations</div>' +
+    '<div style="font-size:12px;color:#5C6660">Les Quatre Saisons de Lozère - Entreprise Adaptée</div>' +
+    '<div style="font-size:12.5px">04 81 09 50 06 - v.bonnel@lesquatresaisonsdelozere.fr</div>' +
+    '<div style="font-size:12.5px"><a href="https://lesquatresaisonsdelozere.fr/" style="color:#009C40;font-weight:bold">lesquatresaisonsdelozere.fr</a></div></td></tr></table></div>';
+}
 
 /* Chaque matin : rappel par mail des demandes encore « Nouvelle » depuis plus de 24 h. */
 function relanceDemandes() {
