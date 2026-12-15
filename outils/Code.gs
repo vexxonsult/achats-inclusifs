@@ -28,8 +28,8 @@ const COLS = ['Statut', 'Priorité', 'Cible', 'Structure', 'Type ou secteur', 'E
   'E-mail de service', 'Maire ou président', 'Lien', 'SIREN', 'Ajouté le', 'Dernier appel', 'Résumé Allo', 'Rappeler le', 'Notes'];
 const CALL_COLS = ['Date', 'Numéro', 'Sens', 'Durée (s)', 'Résumé Allo', 'Source'];
 const C = Object.fromEntries(COLS.map((c, i) => [c, i]));
-const LEAD_COLS = ['Reçue le', 'Statut', 'Nom', 'Fonction', 'Structure', 'Code postal', 'Téléphone', 'E-mail', 'Créneau', 'Besoin', 'Message',
-  'Type', 'Effectif', 'Travailleurs handicapés', 'Surcontribution', 'Contribution estimée', 'Avec le bon', 'Économie année 1', 'Économie 3 ans', 'Source'];
+const LEAD_COLS = ['Reçue le', 'Statut', 'Nom', 'Fonction', 'Structure', 'Code postal', 'Téléphone', 'E-mail', 'Type', 'Effectif',
+  'Contribution annuelle', 'Surcontribution', 'Créneau', 'Besoin', 'Message', 'Source'];
 
 /* ---------- Menu et installation ---------- */
 
@@ -258,9 +258,9 @@ function allo_(body) {
 function lead_(d) {
   const s = sheet_('Demandes entrantes', LEAD_COLS);
   const v = k => String(d[k] == null ? '' : d[k]).slice(0, 2000);
-  s.appendRow([new Date(), 'Nouvelle', v('Nom'), v('Fonction'), v('Structure'), "'" + v('Code postal'), "'" + v('Téléphone'), v('email'), v('Créneau'),
-    v('Besoin'), v('Message'), v('Type'), v('Effectif'), v('Travailleurs handicapés'), v('Surcontribution'), v("Contribution estimée aujourd'hui"),
-    v('Contribution avec le bon'), v('Économie année 1'), v('Économie 3 ans'), v('Source')]);
+  s.getRange(1, 1, 1, LEAD_COLS.length).setValues([LEAD_COLS]);
+  s.appendRow([new Date(), 'Nouvelle', v('Nom'), v('Fonction'), v('Structure'), "'" + v('Code postal'), "'" + v('Téléphone'), v('email'), v('Type'),
+    v('Effectif'), v('Contribution annuelle'), v('Surcontribution'), v('Créneau'), v('Besoin'), v('Message'), v('Source')]);
   const html = '<p><b>Nouvelle demande de rappel</b></p><table cellpadding="4" style="border-collapse:collapse">' +
     Object.keys(d).filter(k => k[0] !== '_').map(k => '<tr><td style="color:#5C6660">' + esc_(k) + '</td><td><b>' + esc_(d[k]) + '</b></td></tr>').join('') +
     '</table><p><a href="' + SpreadsheetApp.getActive().getUrl() + '">Ouvrir le suivi</a></p>';
@@ -282,9 +282,8 @@ function texte_() {
 }
 
 function accuse_(d) {
-  const eco = d['Économie année 1'] && d['Économie année 1'] !== '0 €' ? '<p style="text-align:justify">Selon votre simulation, votre économie estimée la première année est de <b>' + esc_(d['Économie année 1']) + '</b>.</p>' : '';
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1C2620;max-width:600px">' +
-    '<p>Madame, Monsieur,</p><p style="text-align:justify">Nous avons bien reçu votre demande et vous en remercions. Je vous rappelle sous 24 heures ouvrées avec votre calcul détaillé.</p>' + eco +
+    '<p>Madame, Monsieur,</p><p style="text-align:justify">Nous avons bien reçu votre demande et vous en remercions. Je vous rappelle sous 24 heures ouvrées avec votre calcul détaillé.</p>' +
     '<div style="background:#e7f6ed;border-left:4px solid #009C40;padding:10px 14px;margin:14px 0;text-align:justify">Pour les employeurs concernés, l\'attestation de valorisation délivrée par notre établissement vous exonère de la surcontribution pendant 3 ans si le montant HT engagé atteint l\'objectif en vigueur.</div>' +
     '<p>Nos catalogues : <a href="https://lesquatresaisonsdelozere.fr/Catalogues/Catalogue%20General%202026.pdf" style="color:#009C40">Catalogue général 2026</a> - <a href="https://lesquatresaisonsdelozere.fr/Catalogues/Panier%20garnis%202026-2027.pdf" style="color:#009C40">Paniers garnis 2026-2027</a></p>' +
     '<p>Bien cordialement,</p>' +

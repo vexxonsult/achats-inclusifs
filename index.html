@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sortir de la surcontribution handicap - Les Quatre Saisons de Lozère, Entreprise Adaptée</title>
-<meta name="description" content="Entreprise Adaptée agréée depuis 2015 : un seul bon d'enregistrement pour sortir de la surcontribution OETH pendant 3 ans et réduire votre contribution Agefiph ou FIPHFP. Simulateur gratuit et rappel sous 24 h.">
+<meta name="description" content="Entreprise Adaptée agréée depuis 2015 : un seul bon d'enregistrement pour sortir de la surcontribution OETH pendant 3 ans et réduire votre contribution Agefiph ou FIPHFP. Rappel sous 24 h.">
 <meta property="og:title" content="Sortez de la surcontribution handicap pour 3 ans">
-<meta property="og:description" content="Simulez en 30 secondes ce que votre structure économise sur sa contribution Agefiph ou FIPHFP en achetant auprès d'une Entreprise Adaptée.">
+<meta property="og:description" content="Un seul bon d'enregistrement pour sortir de la surcontribution pendant 3 ans et réduire votre contribution Agefiph ou FIPHFP.">
 <meta property="og:image" content="img/logo.png">
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,6 +50,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--g);outline:none;box-s
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:2px 0 14px}
 .ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--g)}
+.pts{margin:6px 0 16px;padding-left:20px;text-align:justify}.pts li{margin:8px 0}
 .res{border-top:1px solid var(--line);padding-top:14px}
 .res .big{font:700 clamp(30px,4vw,40px) Outfit;color:var(--g);line-height:1}
 .bars{margin:12px 0 4px}
@@ -104,27 +105,18 @@ footer .two{gap:30px}
 <a class="btn" href="#contact">Être rappelé sous 24 h</a><a class="tel" href="tel:+33481095006">ou appelez le 04 81 09 50 06</a>
 </div>
 
-<div class="card" id="simu" aria-live="polite">
-<h2>Combien économisez-vous&nbsp;?</h2>
-<div class="s">Estimation en 30 secondes, selon les règles en vigueur.</div>
-<div class="seg" role="group" aria-label="Type de structure">
-<button type="button" id="tPriv" aria-pressed="true">Entreprise privée</button>
-<button type="button" id="tPub" aria-pressed="false">Employeur public</button>
+<div class="card" id="simu">
+<h2>Ce que le bon change pour vous</h2>
+<div class="s">Partez du montant de votre contribution : il figure sur votre déclaration DOETH (Urssaf ou MSA) ou sur votre déclaration FIPHFP.</div>
+<ul class="pts">
+<li><b>9 382,50 € HT</b>, dont <b>7 506 €</b> de main-d'œuvre retenue (80 %).</li>
+<li><b>2 251,80 €</b> de déduction sur votre contribution (30 % de la main-d'œuvre), dans la limite du plafond légal.</li>
+<li>Pour les employeurs concernés, l'attestation de valorisation délivrée par notre établissement vous exonère de la surcontribution pendant 3 ans si le montant HT engagé atteint l'objectif en vigueur.</li>
+<li>3 ans de commandes libres, y compris hors catalogue.</li>
+</ul>
+<a class="btn" href="#contact" style="width:100%">Indiquer ma contribution et être rappelé</a>
 </div>
-<div class="row">
-<div><label for="eff">Effectif (salariés ou agents)</label><input id="eff" type="number" inputmode="numeric" min="0" step="1" value="50"></div>
-<div><label for="boe">Travailleurs handicapés employés</label><input id="boe" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div>
-</div>
-<label class="ck" id="achWrap"><input type="checkbox" id="ach"> <span>Nous avons déjà acheté au moins 7 506 € de main-d'œuvre auprès d'EA, d'ESAT ou de travailleurs indépendants handicapés sur les 4 dernières années</span></label>
-<div class="res">
-<div id="rTxt" class="note">Votre économie estimée la première année</div>
-<div class="big" id="rBig">-</div>
-<div class="bars" id="bars"></div>
-<p class="note" id="rNote"></p>
-<a class="btn" href="#contact" style="width:100%">Recevoir mon calcul détaillé</a>
-</div>
-</div>
-</div></section>
+</div></div></section>
 
 <section class="band"><div class="w">
 <h2>Un bon, trois ans de tranquillité</h2>
@@ -217,6 +209,14 @@ footer .two{gap:30px}
 <div><label for="cr">Meilleur moment pour vous joindre</label><select id="cr" name="Créneau"><option>Peu importe</option><option>Matin</option><option>Midi</option><option>Après-midi</option></select></div>
 <div><label for="obj">Votre besoin</label><select id="obj" name="Besoin"><option>Sortir de la surcontribution</option><option>Réduire notre contribution</option><option>Recevoir les catalogues</option><option>Autre demande</option></select></div>
 </div>
+<div class="row">
+<div><label for="typ">Type de structure *</label><select id="typ" name="Type" required><option value="">Choisir</option><option>Entreprise privée (OETH)</option><option>Employeur public (FIPHFP)</option></select></div>
+<div><label for="eff">Effectif</label><input id="eff" name="Effectif" inputmode="numeric" placeholder="Salariés ou agents"></div>
+</div>
+<div class="row">
+<div><label for="mt">Montant de votre contribution (€) *</label><input id="mt" name="Contribution annuelle" inputmode="decimal" required placeholder="Montant de la dernière déclaration"></div>
+<div><label for="sur">Payez-vous la surcontribution ?</label><select id="sur" name="Surcontribution"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></div>
+</div>
 <label for="msg">Message</label><textarea id="msg" name="Message" rows="3" style="margin-bottom:12px"></textarea>
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="ck"><input type="checkbox" id="rgpd" required> <span>J'accepte d'être recontacté au sujet de ma demande. Mes données ne sont utilisées que pour y répondre.</span></label>
@@ -231,7 +231,7 @@ footer .two{gap:30px}
 <div>
 <h3>Les Quatre Saisons de Lozère</h3>
 <p>Entreprise Adaptée, Saint-Chély-d'Apcher (Lozère)<br>SIREN 399 548 296 · <a href="https://lesquatresaisonsdelozere.fr/">lesquatresaisonsdelozere.fr</a></p>
-<p class="note" style="color:#aab6af">Simulateur indicatif, hors accord agréé, effectif ECAP et autres dépenses déductibles. Sources : <a href="https://www.agefiph.fr/sites/default/files/medias/fichiers/2023-02/OETH_FICHE6_CONTRIBUTION.pdf">Agefiph, fiche contribution</a> ; <a href="https://www.fiphfp.fr/sites/default/files/2026-03/Aide%20a%CC%80%20la%20de%CC%81claration%20DOETH%202026VF.pdf">FIPHFP, aide à la déclaration 2026</a>.</p>
+<p class="note" style="color:#aab6af">Montants indicatifs au Smic de 12,51 €, hors accord agréé. Sources : <a href="https://www.agefiph.fr/sites/default/files/medias/fichiers/2023-02/OETH_FICHE6_CONTRIBUTION.pdf">Agefiph, fiche contribution</a> ; <a href="https://www.fiphfp.fr/sites/default/files/2026-03/Aide%20a%CC%80%20la%20de%CC%81claration%20DOETH%202026VF.pdf">FIPHFP, aide à la déclaration 2026</a>.</p>
 </div>
 <div>
 <h3>Mentions légales et données personnelles</h3>
@@ -243,43 +243,6 @@ footer .two{gap:30px}
 {
 const SMIC=12.51, PACK=750*SMIC, MO=PACK*0.8, ENDPOINT="https://script.google.com/macros/s/AKfycbwxGNTliAxo0ZMX_brre2ZIxCj-NWxzmzZVZYL4qCMKK0ISR_D1xBSf8Ht63UHp5XjNGA/exec?src=site";
 const $=id=>document.getElementById(id);
-const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
-let pub=false, last={};
-function setType(p){pub=p;$('tPriv').setAttribute('aria-pressed',!p);$('tPub').setAttribute('aria-pressed',p);$('achWrap').style.display=p?'none':'flex';calc();}
-function calc(){
-  const n=Math.max(0,Math.floor(+$('eff').value||0)), b=Math.max(0,+$('boe').value||0), ach=$('ach').checked;
-  const oblig=Math.floor(n*0.06), manque=Math.max(0,oblig-b);
-  const coef=n<250?400:n<750?500:600;
-  const brute=manque*coef*SMIC;
-  const cap=(n&&b/n>=0.03)?0.75:0.5;
-  const sur=!pub&&b===0&&!ach&&manque>0;
-  const avant=sur?manque*1500*SMIC:brute;
-  const ded=Math.min(0.3*MO,cap*brute);
-  const apres=Math.max(0,brute-ded);
-  const gain1=avant-apres, gain3=sur?gain1+2*(avant-brute):gain1;
-  let note='';
-  if(n<20){ $('rTxt').textContent='Votre situation'; $('rBig').textContent='Non assujetti';
-    note="L'obligation d'emploi s'applique à partir de 20 salariés ou agents. Vos achats auprès de notre EA restent un achat responsable.";
-    $('bars').innerHTML='';}
-  else if(manque===0){ $('rTxt').textContent='Votre situation'; $('rBig').textContent='Obligation remplie';
-    note="Vous atteignez déjà 6 % : pas de contribution à réduire. Nos achats restent un levier RSE apprécié.";
-    $('bars').innerHTML='';}
-  else{
-    $('rTxt').textContent=sur?'Votre économie estimée la première année (sortie de la surcontribution)':'Votre économie estimée sur votre contribution annuelle';
-    $('rBig').textContent=eur(gain1);
-    const mx=Math.max(avant,1);
-    $('bars').innerHTML=[['Aujourd\'hui',avant,''],['Avec le bon',apres,'a']].map(([l,v,c])=>`<div class="bar ${c}"><span>${l}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><em>${eur(v)}</em></div>`).join('');
-    note=sur?`Vous payez la surcontribution : ${manque} bénéficiaire${manque>1?'s':''} manquant${manque>1?'s':''} × 1 500 × Smic. Le bon de 9 382,50 € HT vous ramène au taux normal et vous protège pendant 3 ans : environ ${eur(gain3)} d'économie sur 3 ans.`
-      :`Contribution de ${manque} unité${manque>1?'s':''} manquante${manque>1?'s':''} × ${coef} × Smic, moins 30 % de ${eur(MO)} de main-d'œuvre (plafond ${cap*100} %).`;
-  }
-  $('rNote').textContent=note+' Estimation indicative, Smic à 12,51 €.';
-  last={Type:pub?'Employeur public (FIPHFP)':'Entreprise privée (OETH)',Effectif:n,'Travailleurs handicapés':b,'Achats EA 4 ans':pub?'-':(ach?'oui':'non'),'Surcontribution':sur?'oui':'non','Contribution estimée aujourd\'hui':eur(avant),'Contribution avec le bon':eur(apres),'Économie année 1':eur(gain1),'Économie 3 ans':eur(gain3)};
-}
-$('tPriv').addEventListener('click',()=>setType(false));
-$('tPub').addEventListener('click',()=>setType(true));
-['eff','boe','ach'].forEach(i=>$(i).addEventListener('input',calc));
-calc();
-
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target, er=$('er'); er.style.display='none';
@@ -288,7 +251,7 @@ $('f').addEventListener('submit',async e=>{
   if(f._honey.value)return;
   const data=Object.fromEntries(new FormData(f));
   delete data._honey;
-  Object.assign(data,last,{
+  Object.assign(data,{
     Source:'Page achats inclusifs '+location.pathname});
   const sb=$('sb'); sb.disabled=true; sb.textContent='Envoi…';
   try{
