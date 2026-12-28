@@ -87,14 +87,14 @@ footer .two{gap:30px}
 @media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:100px minmax(0,1fr) auto}header b{font-size:15px}header small{display:none}.hero .tel{display:block;margin:14px 0 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
 .disc{background:var(--gl);font-size:14.5px;padding:9px 0}.draft{background:#f2b705;color:#1C2620;font-weight:600;text-align:center;padding:8px 20px;font-size:14.5px}
-.hero .photo{width:100%;border-radius:16px;display:block;aspect-ratio:4/3;object-fit:cover}.steps.t{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.steps.t{grid-template-columns:1fr}}
+.hero .photo{width:100%;height:auto;border-radius:16px;display:block;align-self:center}.soft{color:var(--gd);font-weight:600;text-decoration:none;white-space:nowrap;padding:12px 4px}@media(max-width:520px){.soft{white-space:normal;text-align:right;font-size:14.5px;line-height:1.25}}.soft:hover{text-decoration:underline}.hero .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75)}.hero .btn.ghost:hover{background:rgba(255,255,255,.14)}.steps.t{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.steps.t{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="w">
 <img src="../img/logo.png" alt="Les Quatre Saisons de Lozère, Entreprise Adaptée" width="152" height="156">
 <div><b>Les Quatre Saisons de Lozère</b><small>Entreprise Adaptée en Lozère</small></div>
-<nav><a class="t" href="tel:+33481095006">04 81 09 50 06</a><a class="btn" href="#contact">Être rappelé</a></nav>
+<nav><a class="t" href="tel:+33481095006">04 81 09 50 06</a><a class="soft" href="#contact">Échanger avec nous</a></nav>
 </div></header>
 
 <section class="hero"><div class="w">
@@ -103,9 +103,9 @@ footer .two{gap:30px}
 <p class="l"><b>Vos achats soutiennent l'emploi de personnes handicapées en Lozère.</b> À Saint-Chély-d'Apcher, dans le département le moins peuplé de France, une vingtaine de salariés, en majorité en situation de handicap, travaillent aux Quatre Saisons de Lozère.</p>
 <p class="l" style="font-size:15px">Vos achats auprès d'une Entreprise Adaptée peuvent être déduits en partie de votre contribution Agefiph ou FIPHFP, selon votre situation et dans les limites prévues par la loi.</p>
 <div class="chips"><span>Entreprise Adaptée reconnue par l'État</span><span>Ateliers en Lozère</span><span>Livraison partout en France</span></div>
-<a class="btn" href="#contact">Être rappelé</a><a class="tel" href="tel:+33481095006">ou appelez le 04 81 09 50 06</a>
+<a class="btn ghost" href="#contact">Échanger avec nous</a><a class="tel" href="tel:+33481095006">04 81 09 50 06</a>
 </div>
-<img class="photo" src="../img/menuiserie.jpg" alt="Atelier de menuiserie en bois recyclé">
+<img class="photo" src="../img/batiment.jpg" width="600" height="312" alt="Le bâtiment des Quatre Saisons de Lozère à Saint-Chély-d'Apcher">
 </div></section>
 
 <section class="band"><div class="w two">
@@ -160,7 +160,7 @@ footer .two{gap:30px}
 
 <section class="band alt" id="contact"><div class="w two">
 <div>
-<h2>Être rappelé</h2>
+<h2>Échangeons sur vos achats</h2>
 <p class="j">Dites-nous ce que vous achetez : nous vous rappelons sous 24 h ouvrées pour en parler. Sans engagement.</p>
 <p><a href="tel:+33481095006">04 81 09 50 06</a><br>v.bonnel@lesquatresaisonsdelozere.fr</p>
 </div>
@@ -187,7 +187,7 @@ footer .two{gap:30px}
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="ck"><input type="checkbox" id="rgpd" required> <span>J'accepte d'être recontacté par VEX Consult au sujet de ma demande.</span></label>
 <p class="note" style="margin:0 0 10px">Demande traitée par VEX Consult, société indépendante. Les produits sont fournis par Les Quatre Saisons de Lozère.</p>
-<button class="btn" type="submit" id="sb" style="width:100%">Être rappelé</button>
+<button class="btn" type="submit" id="sb" style="width:100%">Envoyer</button>
 <div class="err" id="er" role="alert"></div>
 </form>
 <div class="ok" id="ok" role="status">Merci, votre demande est enregistrée. Nous vous rappelons sous 24 h ouvrées. Pour une demande urgente : 04 81 09 50 06.</div>
@@ -232,7 +232,7 @@ $('f').addEventListener('submit',async e=>{
     f.style.display='none'; $('ok').style.display='block';
   }catch(x){
     er.textContent="L'envoi n'a pas abouti. Appelez-nous au 04 81 09 50 06.";
-    er.style.display='block'; sb.disabled=false; sb.textContent='Être rappelé';
+    er.style.display='block'; sb.disabled=false; sb.textContent='Envoyer';
   }
 });
 }
