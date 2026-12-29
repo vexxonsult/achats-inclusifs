@@ -146,7 +146,7 @@ footer .two{gap:30px}
 <section class="band"><div class="w">
 <h2>Comment cela se passe</h2>
 <div class="steps t">
-<div><h3>Vous nous parlez de vos achats</h3><p>Laissez vos coordonnées, nous vous rappelons sous 24 h ouvrées.</p></div>
+<div><h3>Vous nous parlez de vos achats</h3><p>Laissez-nous un mot, nous vous répondons sous 24 h ouvrées.</p></div>
 <div><h3>Vous choisissez</h3><p>Dans les catalogues, ou à partir d'un produit que vous utilisez déjà. Vous recevez une proposition écrite.</p></div>
 <div><h3>Vous êtes livré</h3><p>Partout en France. La facture est émise par Les Quatre Saisons de Lozère.</p></div>
 </div>
@@ -168,36 +168,21 @@ footer .two{gap:30px}
 <section class="band" id="contact"><div class="w two">
 <div>
 <h2>Échangeons sur vos achats</h2>
-<p class="j">Dites-nous ce que vous achetez : nous vous rappelons sous 24 h ouvrées pour en parler. Sans engagement.</p>
+<p class="j">Une question, un besoin, un devis ? Laissez-nous un mot, nous vous répondons sous 24 h ouvrées. Sans engagement.</p>
 <p><a href="tel:+33481095006">04 81 09 50 06</a><br>v.bonnel@lesquatresaisonsdelozere.fr</p>
 </div>
 <div class="card">
 <form id="f" novalidate>
-<div class="row">
-<div><label for="nom">Nom et prénom *</label><input id="nom" name="Nom" autocomplete="name" required></div>
-<div><label for="fct">Fonction</label><input id="fct" name="Fonction" autocomplete="organization-title"></div>
-</div>
-<div class="row">
-<div><label for="org">Structure *</label><input id="org" name="Structure" autocomplete="organization" required></div>
-<div><label for="cp">Code postal</label><input id="cp" name="Code postal" inputmode="numeric" autocomplete="postal-code"></div>
-</div>
-<div class="row">
-<div><label for="tel">Téléphone *</label><input id="tel" name="Téléphone" type="tel" autocomplete="tel" required></div>
-<div><label for="mail">E-mail *</label><input id="mail" name="email" type="email" autocomplete="email" required></div>
-</div>
-<div class="row">
-<div><label for="typ">Type de structure</label><select id="typ" name="Type"><option value="">Choisir</option><option>Entreprise</option><option>Association</option><option>Employeur public</option></select></div>
-<div><label for="obj">Votre besoin</label><select id="obj" name="Besoin"><option>Réduire notre contribution</option><option>Fournitures et entretien</option><option>Objets personnalisés</option><option>Paniers et cadeaux</option><option>Mobilier en bois recyclé</option><option>Sensibilisation au handicap</option><option>Autre demande</option></select></div>
-</div>
-<label for="cr">Meilleur moment pour vous joindre</label><select id="cr" name="Créneau" style="margin-bottom:12px"><option>Peu importe</option><option>Matin</option><option>Midi</option><option>Après-midi</option></select>
-<label for="msg">Message</label><textarea id="msg" name="Message" rows="3" style="margin-bottom:12px"></textarea>
+<label for="nom">Votre nom</label><input id="nom" name="Nom" autocomplete="name" required style="margin-bottom:14px">
+<label for="org">Votre structure</label><input id="org" name="Structure" autocomplete="organization" required style="margin-bottom:14px">
+<label for="joi">Téléphone ou e-mail</label><input id="joi" name="Contact" required style="margin-bottom:14px">
+<label for="msg">Votre message (facultatif)</label><textarea id="msg" name="Message" rows="3" style="margin-bottom:14px"></textarea>
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="ck"><input type="checkbox" id="rgpd" required> <span>J'accepte d'être recontacté par VEX Consult au sujet de ma demande.</span></label>
-<p class="note" style="margin:0 0 10px">Demande traitée par VEX Consult, société indépendante. Les produits sont fournis par Les Quatre Saisons de Lozère.</p>
+<p class="note" style="margin:0 0 12px">Vos coordonnées servent seulement à vous répondre. Demande traitée par VEX Consult, société indépendante. Les produits sont fournis par Les Quatre Saisons de Lozère.</p>
 <button class="btn" type="submit" id="sb" style="width:100%">Envoyer</button>
 <div class="err" id="er" role="alert"></div>
 </form>
-<div class="ok" id="ok" role="status">Merci, votre demande est enregistrée. Nous vous rappelons sous 24 h ouvrées. Pour une demande urgente : 04 81 09 50 06.</div>
+<div class="ok" id="ok" role="status">Merci, votre message est envoyé. Nous vous répondons sous 24 h ouvrées. En cas d'urgence : 04 81 09 50 06.</div>
 </div>
 </div></section>
 
@@ -227,11 +212,16 @@ const source='Page Lozère - '+(utm||'accès direct');
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target, er=$('er'); er.style.display='none';
-  const bad=[...f.querySelectorAll('[required]')].find(x=>x.type==='checkbox'?!x.checked:!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value)));
-  if(bad){er.textContent=bad.type==='checkbox'?"Merci de cocher la case d'accord.":'Merci de compléter : '+f.querySelector(`label[for=${bad.id}]`).textContent.replace(' *','')+'.';er.style.display='block';bad.focus();return;}
+  const val=$('joi').value.trim(), estMail=/^\S+@\S+\.\S+$/.test(val), estTel=/^[+()\d\s.-]+$/.test(val)&&val.replace(/\D/g,'').length>=10;
+  const stop=(id,t)=>{er.textContent=t;er.style.display='block';$(id).focus();};
+  if(!$('nom').value.trim())return stop('nom','Merci d\'indiquer votre nom.');
+  if(!$('org').value.trim())return stop('org','Merci d\'indiquer votre structure.');
+  if(!estMail&&!estTel)return stop('joi','Merci d\'indiquer un téléphone ou un e-mail valide.');
   if(f._honey.value)return;
   const data=Object.fromEntries(new FormData(f));
-  delete data._honey; data.Source=source;
+  delete data._honey; delete data.Contact; data.Source=source;
+  // La Sheet exige un téléphone : on y écrit « Par e-mail » quand la personne préfère l'e-mail.
+  data['Téléphone']=estTel?val:'Par e-mail'; data.email=estMail?val:'';
   const sb=$('sb'); sb.disabled=true; sb.textContent='Envoi…';
   try{
     if(DRAFT){window.__demande=data;$('ok').textContent='Brouillon : rien n\'a été envoyé. Colonne « Source » : '+source;}
