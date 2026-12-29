@@ -168,7 +168,7 @@ footer .two{gap:30px}
 <section class="band" id="contact"><div class="w two">
 <div>
 <h2>Échangeons sur vos achats</h2>
-<p class="j">Une question, un besoin, un devis ? Laissez-nous un mot, nous vous répondons sous 24 h ouvrées. Sans engagement.</p>
+<p class="j">Une question, un besoin, un devis ? Laissez-nous un mot, nous vous répondons sous 24 h ouvrées, par téléphone, par e-mail ou en visio. Sans engagement.</p>
 <p><a href="tel:+33481095006">04 81 09 50 06</a><br>v.bonnel@lesquatresaisonsdelozere.fr</p>
 </div>
 <div class="card">
@@ -177,6 +177,7 @@ footer .two{gap:30px}
 <label for="org">Votre structure</label><input id="org" name="Structure" autocomplete="organization" required style="margin-bottom:14px">
 <label for="joi">Téléphone ou e-mail</label><input id="joi" name="Contact" required style="margin-bottom:14px">
 <label for="msg">Votre message (facultatif)</label><textarea id="msg" name="Message" rows="3" style="margin-bottom:14px"></textarea>
+<label class="ck"><input type="checkbox" id="visio"> <span>Je préfère un échange en visio</span></label>
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="note" style="margin:0 0 12px">Vos coordonnées servent seulement à vous répondre. Demande traitée par VEX Consult, société indépendante. Les produits sont fournis par Les Quatre Saisons de Lozère.</p>
 <button class="btn" type="submit" id="sb" style="width:100%">Envoyer</button>
@@ -219,7 +220,7 @@ $('f').addEventListener('submit',async e=>{
   if(!estMail&&!estTel)return stop('joi','Merci d\'indiquer un téléphone ou un e-mail valide.');
   if(f._honey.value)return;
   const data=Object.fromEntries(new FormData(f));
-  delete data._honey; delete data.Contact; data.Source=source;
+  delete data._honey; delete data.Contact; data.Source=source; if($('visio').checked)data.Besoin='Visio souhaitée';
   // La Sheet exige un téléphone : on y écrit « Par e-mail » quand la personne préfère l'e-mail.
   data['Téléphone']=estTel?val:'Par e-mail'; data.email=estMail?val:'';
   const sb=$('sb'); sb.disabled=true; sb.textContent='Envoi…';
